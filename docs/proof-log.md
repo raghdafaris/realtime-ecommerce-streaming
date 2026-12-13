@@ -44,3 +44,21 @@ unchanged in Codespaces.
 - Kafka, bronze, silver and gold all resumed from their checkpoints; gold logged
   "Reading snapshot file and delta files" = restoring its aggregation state (version 12)
   instead of recomputing or double-counting.
+
+## Capacity comparison: gold batch time (30 s trigger)
+
+| Machine | Gold batch time | Keeps up? |
+|---|---|---|
+| Codespaces 2-core / 8 GB | 60-80 s | No (stable, but ~2 min end-to-end delay) |
+| Codespaces 4-core / 16 GB | ~28 s (catch-up batch after restart: 31 s, 923 orders) | Yes |
+
+Bottleneck was CPU: four JVMs (Kafka + three Spark apps) on 2 cores.
+
+## Dashboard (13 Dec 2026, 4-core codespace, 22:35 UTC)
+
+- Streamlit reads gold Delta tables with delta-rs (no Spark); refreshes every 10 s.
+- Last 5 min: revenue $476,922 CAD, 1,156 orders, AOV $412.56, conversion 30.7%.
+- Spike alert fired: 22:33 UTC, 393 orders vs recent median 164 (2.4x).
+- 8 spikes detected in 30 min; the generator injects one every 3 min (10 per 30 min) -> 8/10 caught at a 2x threshold.
+- Gold freshness on screen: last updated 35 s ago (30 s trigger).
+- Note: conversion is high because the generator's order share (~15%) is far above real e-commerce (~2-3%). Simulated, not realistic.
