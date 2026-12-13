@@ -37,3 +37,10 @@ unchanged in Codespaces.
 - docker stats: CPU ~210% of 200% (gold 65%, silver 53%, bronze 48%, kafka 43%; kafka-ui idle).
   spark-gold memory 1.43 / 1.5 GB (95%) -> GC pressure. Raised gold mem_limit to 2 GB.
 - Conclusion: CPU-bound on 2 cores. Next: same pipeline on a 4-core codespace for comparison.
+
+## Full machine restart (13 Dec 2026): 2-core -> 4-core codespace
+
+- Codespace stopped and restarted on new hardware (4 cores / 16 GB). Docker volumes survived.
+- Kafka, bronze, silver and gold all resumed from their checkpoints; gold logged
+  "Reading snapshot file and delta files" = restoring its aggregation state (version 12)
+  instead of recomputing or double-counting.

@@ -122,6 +122,20 @@ services:
       - spark-silver
     restart: unless-stopped
 
+  dashboard:
+    build: ./dashboard
+    container_name: dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      DATA_DIR: /data
+    mem_limit: 512m
+    volumes:
+      - lake:/data:ro
+    depends_on:
+      - spark-gold
+    restart: unless-stopped
+
 volumes:
   kafka-data:
   lake:
