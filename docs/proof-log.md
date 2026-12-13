@@ -28,3 +28,12 @@ unchanged in Codespaces.
 - Batch 0: clicks in=1431 -> 1390 unique valid; orders in=263 -> 255 (rest = bad events + duplicates).
 - Dead-letter topic `events-dlq` after ~3 minutes: invalid_json 30, missing_event_time 18, invalid_amount 6.
   Each record keeps reject_reason, source topic/partition/offset and the raw payload.
+
+## Gold layer, first run (13 Dec 2026, Codespaces 2-core / 8 GB)
+
+- Batch 0 read all silver history: sales 2,741 orders -> 28 one-minute windows; funnel 9,703 clicks -> 33 windows; product_sales 257 rows. Took 160 s.
+- Later batches: 60-80 s against a 30 s trigger (stable, not growing).
+- Gold state stays bounded: sales windows held in state 28 -> 17 -> 13 -> 14 (watermark closes old minutes).
+- docker stats: CPU ~210% of 200% (gold 65%, silver 53%, bronze 48%, kafka 43%; kafka-ui idle).
+  spark-gold memory 1.43 / 1.5 GB (95%) -> GC pressure. Raised gold mem_limit to 2 GB.
+- Conclusion: CPU-bound on 2 cores. Next: same pipeline on a 4-core codespace for comparison.
