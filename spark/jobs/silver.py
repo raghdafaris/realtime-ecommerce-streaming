@@ -10,13 +10,14 @@ Events more than 10 minutes older than that are considered too late and dropped;
 this also lets Spark forget old event_ids so dedup state does not grow forever.
 """
 
+import os
 import time
 
 from common import KAFKA_BOOTSTRAP, checkpoint_path, get_spark, table_path
 from silver_logic import parse, rejected_for_dlq, valid_rows
 
 WATERMARK = "10 minutes"
-TRIGGER = "10 seconds"
+TRIGGER = f"{os.getenv('TRIGGER_SECONDS', '10')} seconds"
 
 spark = get_spark("silver")
 bronze = spark.readStream.format("delta").load(table_path("bronze", "events"))

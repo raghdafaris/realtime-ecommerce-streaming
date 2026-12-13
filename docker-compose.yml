@@ -98,12 +98,28 @@ services:
     environment:
       BOOTSTRAP_SERVERS: kafka:29092
       SPARK_DRIVER_MEMORY: 1g
+      TRIGGER_SECONDS: "20"
     mem_limit: 1536m
     volumes:
       - lake:/data
       - checkpoints:/checkpoints
     depends_on:
       - spark-bronze
+    restart: unless-stopped
+
+  spark-gold:
+    build: ./spark
+    container_name: spark-gold
+    command: ["python", "-u", "gold.py"]
+    environment:
+      SPARK_DRIVER_MEMORY: 1g
+      TRIGGER_SECONDS: "30"
+    mem_limit: 1536m
+    volumes:
+      - lake:/data
+      - checkpoints:/checkpoints
+    depends_on:
+      - spark-silver
     restart: unless-stopped
 
 volumes:

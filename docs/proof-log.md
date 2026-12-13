@@ -15,3 +15,16 @@ Evidence collected while building, for the README.
 - Kafka without a volume lost all events when its container was recreated. Added `kafka-data` volume.
 - A checkpoint must match its source: after Kafka was reset, the old bronze checkpoint pointed at offsets that no longer existed, so the checkpoint and tables were reset together.
 - Memory limits per container (Kafka 1 GB, Spark 2 GB, UI 512 MB) after Docker froze from memory pressure.
+
+## Silver layer (13 Dec 2026, GitHub Codespaces 2-core / 8 GB)
+
+Why Codespaces: the local laptop has 3.9 GB RAM. Docker got ~1.5 GB, so Kafka + two Spark JVMs
+swapped constantly (GBs of disk reads, first silver batch never finished). Same compose file runs
+unchanged in Codespaces.
+
+- First batch: 67 s (JVM warm-up, three queries compiling). Later batches 10-15 s on a 10 s trigger.
+- Watermark tracks ~10 minutes behind the newest event (e.g. 21:45:00 at 21:55:30).
+- `late_dropped` > 0 in most batches: generator events 10-15 min late are dropped; 2-10 min late are kept.
+- Batch 0: clicks in=1431 -> 1390 unique valid; orders in=263 -> 255 (rest = bad events + duplicates).
+- Dead-letter topic `events-dlq` after ~3 minutes: invalid_json 30, missing_event_time 18, invalid_amount 6.
+  Each record keeps reject_reason, source topic/partition/offset and the raw payload.
