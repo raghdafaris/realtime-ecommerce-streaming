@@ -62,3 +62,18 @@ Bottleneck was CPU: four JVMs (Kafka + three Spark apps) on 2 cores.
 - 8 spikes detected in 30 min; the generator injects one every 3 min (10 per 30 min) -> 8/10 caught at a 2x threshold.
 - Gold freshness on screen: last updated 35 s ago (30 s trigger).
 - Note: conversion is high because the generator's order share (~15%) is far above real e-commerce (~2-3%). Simulated, not realistic.
+
+## Crash test: silver killed with SIGKILL (13 Dec 2026, 4-core codespace)
+
+Measured with `tools/measure.py` (reads the Delta tables directly).
+
+| When | bronze rows | silver.clicks | silver.orders | dupes (clicks / orders) |
+|---|---|---|---|---|
+| Before `docker kill spark-silver` | 51,879 | 39,067 | 11,006 | 0 / 0 |
+| ~1 min after restart (still starting) | 53,084 | 39,067 | 11,006 | 0 / 0 |
+| ~2 min after restart (caught up) | 54,494 | 40,769 | 11,647 | 0 / 0 |
+
+- Silver resumed from its checkpoint and caught up; no event_id appears twice in either table.
+- Generator deliberately resends 2% of events, and the pipeline was restarted several times today: still 0 duplicates.
+- Median latency: Kafka -> bronze ~6 s; Kafka -> silver ~24 s (10 s + 20 s triggers).
+  p95/max in this window include restart catch-up, so they are not steady-state numbers.
