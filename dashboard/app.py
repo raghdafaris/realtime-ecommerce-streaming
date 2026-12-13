@@ -11,11 +11,11 @@ import pandas as pd
 import streamlit as st
 from deltalake import DeltaTable
 
+from metrics import BASELINE_MINUTES, SPIKE_RATIO, conversion_rate, flag_spikes
+
 LAKE = os.getenv("DATA_DIR", "/data")
 REFRESH_SECONDS = 10
 LOOKBACK_MIN = 30
-SPIKE_RATIO = 2.0        # a minute is a spike if orders >= 2x the recent median
-BASELINE_MINUTES = 10
 
 st.set_page_config(page_title="Real-time e-commerce", layout="wide")
 st.title("Real-time e-commerce pipeline")
@@ -29,15 +29,6 @@ def load(name):
         return DeltaTable(path).to_pandas()
     except Exception:
         return pd.DataFrame()
-
-
-def flag_spikes(sales):
-    """Mark minutes whose order count is far above the recent median."""
-    s = sales.sort_values("window_start").copy()
-    baseline = s["orders"].shift(1).rolling(BASELINE_MINUTES, min_periods=3).median()
-    s["baseline"] = baseline
-    s["spike"] = s["orders"] >= SPIKE_RATIO * baseline
-    return s
 
 
 @st.fragment(run_every=REFRESH_SECONDS)
@@ -59,7 +50,7 @@ def live():
     orders5 = int(last5["orders"].sum())
     aov5 = revenue5 / orders5 if orders5 else 0
     views5 = int(fun5["page_views"].sum())
-    conv5 = orders5 / views5 if views5 else 0
+    conv5 = conversion_rate(orders5, views5)
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Revenue, last 5 min", f"${revenue5:,.0f} CAD")

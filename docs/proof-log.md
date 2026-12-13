@@ -77,3 +77,14 @@ Measured with `tools/measure.py` (reads the Delta tables directly).
 - Generator deliberately resends 2% of events, and the pipeline was restarted several times today: still 0 duplicates.
 - Median latency: Kafka -> bronze ~6 s; Kafka -> silver ~24 s (10 s + 20 s triggers).
   p95/max in this window include restart catch-up, so they are not steady-state numbers.
+
+## Steady-state latency (13 Dec 2026 ~23:05 UTC, 4-core codespace, no restarts in window)
+
+| Path | rows (total) | p50 | p95 | max | dupes |
+|---|---|---|---|---|---|
+| Kafka -> bronze | 81,524 | 5.0 s | 9.5 s | 10.0 s | - |
+| Kafka -> silver.clicks | 60,592 | 20.3 s | 29.3 s | 30.6 s | 0 |
+| Kafka -> silver.orders | 17,542 | 20.4 s | 29.3 s | 30.4 s | 0 |
+
+Max latency matches the trigger design: bronze <= 10 s trigger; silver <= 10 s + 20 s.
+Input rate: generator at 20 events/s.

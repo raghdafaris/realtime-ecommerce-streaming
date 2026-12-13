@@ -1,0 +1,12 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["common", "silver_logic", "metrics", "producer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
