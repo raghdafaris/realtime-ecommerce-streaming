@@ -1,0 +1,8 @@
+# Spark / Python
+__pycache__/
+*.pyc
+.venv/
+# streaming output (Delta tables, checkpoints)
+data/
+checkpoints/
+.env
